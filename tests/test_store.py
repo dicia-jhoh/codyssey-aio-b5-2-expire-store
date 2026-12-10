@@ -6,6 +6,13 @@ import unittest
 from mini_redis.store import ExpireStore, OOM_MESSAGE, StoreError
 
 
+def read(store, key):
+    """CLI 가 하는 순서대로: 값을 받은 뒤 사용 순서를 올린다."""
+    value = store.get(key)
+    store.touch(key)
+    return value
+
+
 class MemoryLimitTest(unittest.TestCase):
     def test_used_memory_counts_utf8_bytes_of_key_and_value(self):
         store = ExpireStore()
@@ -41,12 +48,12 @@ class MemoryLimitTest(unittest.TestCase):
         store.set_maxmemory(12)
         store.set("a", "12345")
         store.set("b", "12345")
-        store.get("a")  # a 를 최근으로 올린다
+        read(store, "a")  # a 를 최근으로 올린다
         store.set("c", "12345")
         self.assertEqual(store.size(), 2)
-        self.assertEqual(store.get("a"), "12345")
-        self.assertIsNone(store.get("b"))
-        self.assertEqual(store.get("c"), "12345")
+        self.assertEqual(read(store, "a"), "12345")
+        self.assertIsNone(read(store, "b"))
+        self.assertEqual(read(store, "c"), "12345")
         self.assertEqual(store.evicted_keys, 1)
 
     def test_a_pair_larger_than_the_limit_is_oom_and_changes_nothing(self):
@@ -56,7 +63,7 @@ class MemoryLimitTest(unittest.TestCase):
         with self.assertRaises(StoreError) as caught:
             store.set("k", "x" * 11)
         self.assertEqual(str(caught.exception), OOM_MESSAGE)
-        self.assertEqual(store.get("k"), "v")
+        self.assertEqual(read(store, "k"), "v")
         self.assertEqual(store.used_memory, 2)
 
     def test_a_failed_overwrite_keeps_the_expiry(self):
@@ -93,7 +100,7 @@ class ExpiryTest(unittest.TestCase):
         store.set("k", "v")
         store.expire("k", 1)
         time.sleep(1.1)
-        self.assertIsNone(store.get("k"))
+        self.assertIsNone(read(store, "k"))
         self.assertEqual(store.ttl("k"), -2)
         self.assertEqual(store.size(), 0)
         self.assertEqual(store.used_memory, 0)
@@ -127,7 +134,7 @@ class ExpiryTest(unittest.TestCase):
         store.expire("k", 1)
         store.expire("k", 100)
         time.sleep(1.1)
-        self.assertEqual(store.get("k"), "v")
+        self.assertEqual(read(store, "k"), "v")
         self.assertEqual(store.ttl("k"), 99)
 
     def test_deleted_key_leaves_no_stale_expiry(self):
@@ -137,7 +144,7 @@ class ExpiryTest(unittest.TestCase):
         store.delete("k")
         store.set("k", "w")  # 같은 이름으로 다시 넣는다
         time.sleep(1.1)
-        self.assertEqual(store.get("k"), "w")
+        self.assertEqual(read(store, "k"), "w")
 
     def test_expired_key_does_not_count_toward_eviction(self):
         store = ExpireStore()

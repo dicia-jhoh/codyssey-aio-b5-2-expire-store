@@ -140,12 +140,21 @@ class ExpireStore:
         return "OK"
 
     def get(self, key):
+        """값을 돌려준다. 사용 순서는 ``touch`` 로 나중에 올린다.
+
+        과제의 경계 규칙표는 GET 을 「만료 확인 → 값 반환 → 사용 순서 갱신」 순서로 적었다.
+        그래서 값을 읽는 일과 순서를 올리는 일을 나눴다. 호출자가 값을 받은 뒤에
+        ``touch`` 를 부른다.
+        """
         self.expire_first()
         entry = self._data.get(key)
-        if entry is None:
-            return None
-        self._lru.move_to_front(entry.lru_node)
-        return entry.value
+        return None if entry is None else entry.value
+
+    def touch(self, key):
+        """키의 사용 순서를 가장 최근으로 올린다. 키가 없으면 아무 일도 하지 않는다."""
+        entry = self._data.get(key)
+        if entry is not None:
+            self._lru.move_to_front(entry.lru_node)
 
     def delete(self, key):
         self.expire_first()

@@ -56,8 +56,11 @@ class Session:
         if name == "SET" and len(args) == 2:
             return store.set(args[0], args[1])
         if name == "GET" and len(args) == 1:
+            # 값 반환 뒤에 사용 순서를 갱신한다 (과제 경계 규칙표의 순서).
             value = store.get(args[0])
-            return "(nil)" if value is None else _quoted(value)
+            reply = "(nil)" if value is None else _quoted(value)
+            store.touch(args[0])
+            return reply
         if name == "DEL" and len(args) >= 1:
             removed = 0
             for key in args:
