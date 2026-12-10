@@ -1,0 +1,29 @@
+mini-redis> CONFIG SET maxmemory 30
+OK
+mini-redis> SET user:alice aaaa
+OK
+mini-redis> SET user:bob bbbb
+OK
+mini-redis> INFO memory
+# Memory
+used_memory:26
+maxmemory:30
+evicted_keys:0
+mini-redis> GET user:alice
+"aaaa"
+mini-redis> SET user:carol cccc
+OK
+mini-redis> INFO memory
+# Memory
+used_memory:28
+maxmemory:30
+evicted_keys:1
+mini-redis> SET token abcdefghijklmnopqrstuvwxyz0123456789
+(error) OOM command not allowed when used_memory > 'maxmemory'
+mini-redis> INFO memory
+# Memory
+used_memory:28
+maxmemory:30
+evicted_keys:1
+mini-redis> GET user:bob
+(nil)

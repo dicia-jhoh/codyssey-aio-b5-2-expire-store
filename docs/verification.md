@@ -50,6 +50,47 @@ GET session:alice
 
 한 쌍(`session:alice` + `aaaaaaaa`)은 21바이트다. 세 쌍은 63바이트라 상한 50 을 넘으므로 가장 오래된 `session:alice` 가 지워졌다.
 
+### 1-1. 제거 수가 늘고 바로 OOM 이 나는 한 기록
+
+아래는 한 번의 실행을 끊지 않고 옮긴 것이다. 원문 = [`examples/04_evict_then_oom.txt`](../examples/04_evict_then_oom.txt).
+
+```text
+CONFIG SET maxmemory 30
+OK
+SET user:alice aaaa
+OK
+SET user:bob bbbb
+OK
+INFO memory
+used_memory:26
+maxmemory:30
+evicted_keys:0
+GET user:alice
+"aaaa"
+SET user:carol cccc
+OK
+INFO memory
+used_memory:28
+maxmemory:30
+evicted_keys:1
+SET token abcdefghijklmnopqrstuvwxyz0123456789
+(error) OOM command not allowed when used_memory > 'maxmemory'
+INFO memory
+used_memory:28
+maxmemory:30
+evicted_keys:1
+GET user:bob
+(nil)
+```
+
+읽는 순서는 다음과 같다.
+
+1. `GET user:alice` 로 alice 가 가장 최근에 쓴 키가 된다.
+2. `SET user:carol cccc` 로 사용량이 상한을 넘는다. 가장 오래된 `user:bob` 이 지워진다. **`evicted_keys` 가 0 에서 1 이 된다.**
+3. 바로 뒤에 상한보다 큰 한 쌍을 넣는다. **`OOM` 오류**가 나고 아무 것도 바뀌지 않는다.
+4. 그 뒤의 `INFO memory` 에서 `evicted_keys` 는 여전히 1이다. **`OOM` 으로 거절한 것은 제거 수에 세지 않는다.**
+5. `GET user:bob` 은 `(nil)` 이다. 2번에서 지워졌기 때문이다.
+
 ## 2. 키와 값 한 쌍이 상한보다 클 때
 
 ```text

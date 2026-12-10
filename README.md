@@ -98,6 +98,7 @@ B5-1 에서 만든 Mini Redis 의 자료구조(해시맵·이중 연결 리스�
 |---|---|---|
 | 상한·사용량·제거 수 조회 | `INFO memory` | [`examples/01_limit_and_oom.txt`](examples/01_limit_and_oom.txt) |
 | 상한 초과 시 제거된 키와 유지된 키 | LRU 비우기 | 같은 파일. `session:alice` 가 지워지고 나머지가 남는다 |
+| 제거 수 증가와 OOM 을 한 기록에서 | [`examples/04_evict_then_oom.txt`](examples/04_evict_then_oom.txt) | `evicted_keys` 가 0→1 로 늘고 바로 뒤에 `OOM` 이 나온다 |
 | 한 쌍이 상한보다 클 때의 `OOM` | `ExpireStore._fit` | 같은 파일 |
 | `TTL` 의 세 가지 값 | `ExpireStore.ttl` | [`examples/02_expiry.txt`](examples/02_expiry.txt) |
 | 상한 유지 확인 기록 | [`docs/verification.md`](docs/verification.md) §1 | 12개를 넣는 동안 사용량 36 이하, 제거 8개와 `evicted_keys` 8 이 일치 |

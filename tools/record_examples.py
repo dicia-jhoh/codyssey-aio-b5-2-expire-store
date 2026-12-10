@@ -90,6 +90,24 @@ def main():
             ]
         ),
     )
+    both = save(
+        "04_evict_then_oom.txt",
+        run_steps(
+            [
+                "CONFIG SET maxmemory 30",
+                "SET user:alice aaaa",
+                "SET user:bob bbbb",
+                "INFO memory",
+                "GET user:alice",
+                "SET user:carol cccc",
+                "INFO memory",
+                "SET token abcdefghijklmnopqrstuvwxyz0123456789",
+                "INFO memory",
+                "GET user:bob",
+            ]
+        ),
+    )
+    sys.stdout.write(both.replace(PROMPT, ""))
     sys.stdout.write(limit.replace(PROMPT, ""))
     sys.stdout.write("\n=====\n")
     sys.stdout.write(expiry.replace(PROMPT, ""))
