@@ -102,6 +102,9 @@ B5-1 에서 만든 Mini Redis 의 자료구조(해시맵·이중 연결 리스�
 | `TTL` 의 세 가지 값 | `ExpireStore.ttl` | [`examples/02_expiry.txt`](examples/02_expiry.txt) |
 | 상한 유지 확인 기록 | [`docs/verification.md`](docs/verification.md) §1 | 12개를 넣는 동안 사용량 36 이하, 제거 8개와 `evicted_keys` 8 이 일치 |
 | 만료·비우기 경계 규칙 확인 기록 | [`docs/verification.md`](docs/verification.md) §3~§7 | |
+| 상한을 절반으로 낮췄을 때 | [`docs/verification.md`](docs/verification.md) §8 | 상한 40→20 에서 `k1`·`k2` 가 지워지고 최근에 쓴 `k0`·`k3` 이 남는다 |
+| 상한을 올리고 내리는 장단 | [`docs/verification.md`](docs/verification.md) §9 | |
+| 자료구조의 메모리까지 포함한 비교 | [`docs/verification.md`](docs/verification.md) §10 · [`examples/03_overhead.txt`](examples/03_overhead.txt) | 실제 메모리는 `used_memory` 의 약 25배 |
 
 ## 명령
 
@@ -185,6 +188,7 @@ HashMap            Entry                DoublyLinkedList
 python3 -m unittest discover -s tests      # 자료구조·저장소·명령
 python3 tools/check_no_builtin_collections.py
 python3 tools/record_examples.py           # examples/ 의 기록을 다시 만든다
+python3 tools/measure_overhead.py          # 자료구조의 메모리 비교를 다시 잰다
 ```
 
 > **왜 해시맵과 이중 연결 리스트를 함께 쓰나** — 사용 순서를 「가장 오래 쓰지 않은 것부터 지우기」에 쓰려면 두 일이 모두 빨라야 한다. 어떤 키든 바로 찾는 일과, 그 키를 목록의 맨 앞으로 옮기는 일이다. 해시맵만 쓰면 순서를 알 수 없고, 연결 리스트만 쓰면 키를 찾는 데 목록을 훑어야 한다. 항목이 리스트의 노드를 가리키게 하면 두 일이 모두 O(1) 이 된다.
