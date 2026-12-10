@@ -1,0 +1,39 @@
+mini-redis> CONFIG SET maxmemory 50
+OK
+mini-redis> SET session:alice aaaaaaaa
+OK
+mini-redis> SET session:bob bbbbbbbb
+OK
+mini-redis> SET session:carol cccccccc
+OK
+mini-redis> INFO memory
+# Memory
+used_memory:40
+maxmemory:50
+evicted_keys:1
+mini-redis> GET session:alice
+(nil)
+mini-redis> SET session:dave dddddddd
+OK
+mini-redis> INFO memory
+# Memory
+used_memory:41
+maxmemory:50
+evicted_keys:2
+mini-redis> GET session:bob
+(nil)
+mini-redis> GET session:dave
+"dddddddd"
+mini-redis> SET big x
+OK
+mini-redis> DEL big
+(integer) 1
+mini-redis> SET big xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+(error) OOM command not allowed when used_memory > 'maxmemory'
+mini-redis> GET big
+(nil)
+mini-redis> INFO memory
+# Memory
+used_memory:41
+maxmemory:50
+evicted_keys:2

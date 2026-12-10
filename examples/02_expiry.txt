@@ -1,0 +1,45 @@
+mini-redis> CONFIG SET maxmemory 0
+OK
+mini-redis> SET login:alice token-a
+OK
+mini-redis> EXPIRE login:alice 2
+(integer) 1
+mini-redis> TTL login:alice
+(integer) 2
+mini-redis> GET login:alice
+"token-a"
+mini-redis> TTL login:alice
+(integer) -2
+mini-redis> GET login:alice
+(nil)
+mini-redis> SET login:bob token-b
+OK
+mini-redis> EXPIRE login:bob 100
+(integer) 1
+mini-redis> TTL login:bob
+(integer) 100
+mini-redis> SET login:bob token-c
+OK
+mini-redis> TTL login:bob
+(integer) -1
+mini-redis> SET temp v
+OK
+mini-redis> TTL temp
+(integer) -1
+mini-redis> TTL missing
+(integer) -2
+mini-redis> SET gone v
+OK
+mini-redis> EXPIRE gone 0
+(integer) 1
+mini-redis> TTL gone
+(integer) -2
+mini-redis> EXPIRE nothere 10
+(integer) 0
+mini-redis> DBSIZE
+(integer) 2
+mini-redis> INFO memory
+# Memory
+used_memory:21
+maxmemory:0
+evicted_keys:0
